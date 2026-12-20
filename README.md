@@ -1,8 +1,26 @@
-# shab-modeling
+# Shab Modeling
 
-A standalone Blender Python toolkit for procedural props, vehicles, modular sets and articulated rigid objects and skeletal or facial animation. Tested with Blender 5.3.0. The core runs offline. Optional integrations require a one-time download. See [source and rights](PROVENANCE.md).
+[![Models made with it](https://img.shields.io/badge/see_the_models-in_3D-d9a94e)](https://lordversa.github.io/shab-models/)
+[![Blender 5.3](https://img.shields.io/badge/Blender-5.3-256461?logo=blender&logoColor=white)](https://www.blender.org)
+[![Language: Python](https://img.shields.io/badge/Python-recipes-256461?logo=python&logoColor=white)](examples)
+[![Exports GLB](https://img.shields.io/badge/exports-GLB-256461)](https://www.khronos.org/gltf/)
+[![License: MIT](https://img.shields.io/github/license/LordVersA/shab-modeling?color=174543)](LICENSE)
 
-![A door and a cupboard, each built and animated by one recipe](docs/preview.jpg)
+Make animated 3D models from Python code in Blender, and export them as GLB for three.js, Godot and Unity. A model is one short recipe: it shapes the parts, hangs them on real pins, bakes motion with weight and cloth, and fails the build if a piece floats or parts start to clip in any frame.
+
+**[See the models made with it, in 3D](https://lordversa.github.io/shab-models/)**, or download them from [Shab Models](https://github.com/LordVersA/shab-models), the free library of finished models.
+
+![A door and a cupboard, each built and animated by one Blender Python recipe](docs/preview.jpg)
+
+## What it does
+
+- **Props, furniture, vehicles and modular sets** from boxes, bars, lathes, lofts and ready parts such as plank doors, knockers and hinges.
+- **Motion with weight:** doors that overshoot and settle, knockers that swing because the door moved, curtains in the wind.
+- **Checks in every frame:** parts that pass through each other, pieces that hang in the air, surfaces that flicker.
+- **Skeletons and faces:** skinned bodies, blinks and smiles in the same clip.
+- **Standard pictures:** one studio for every model, so a library looks like one library.
+
+Tested with Blender 5.3.0. The core runs offline. Optional integrations require a one-time download. See [source and rights](PROVENANCE.md).
 
 ## Build
 
@@ -31,7 +49,7 @@ Builds `examples/old_door.py` into `out/make/old_door/<time>/`, and checks the G
 blender -b --factory-startup --python-exit-code 1 -P hero.py -- model.glb folder
 ```
 
-Finished models, ready to download, are in [shab-models](https://github.com/LordVersA/shab-models).
+To publish a finished model, add it to [Shab Models](https://github.com/LordVersA/shab-models): its [rules](https://github.com/LordVersA/shab-models/blob/main/RULES.md) say what each folder holds.
 
 ## Create a model
 

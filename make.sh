@@ -9,7 +9,7 @@ mkdir -p "$(dirname "$dest")"
 run() {
   log="$dest.log"
   blender -b --factory-startup --python-exit-code 1 -P "$@" >"$log" 2>&1 || { tail -25 "$log" >&2; exit 1; }
-  grep -E "^(\{'triangles|TOUCHING|PASS)" "$log" || true
+  grep -E "^(\{'triangles|TOUCHING|LOOSE|FLICKER|CHANGED|PASS)" "$log" || true
 }
 run build.py -- "examples/$name.py" "$dest"
 run verify.py -- --model "$dest"

@@ -9,6 +9,7 @@ run_blender() {
 }
 run_blender test_geometry.py
 run_blender test_motion.py
+run_blender test_rest.py
 for asset in chest jar puppet block atlas; do
   run_blender build.py -- "examples/$asset.py" "$dest/$asset"
 done

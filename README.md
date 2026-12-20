@@ -25,6 +25,14 @@ check.sh uses a fresh directory, rebuilds every demo, imports the resulting GLBs
 
 Builds `examples/old_door.py` into `out/make/old_door/<time>/`, and checks the GLB. The contact sheets come from a three.js review stage that is not part of this repository (`../3d/future/review/review.mjs`); without it make.sh stops after the checks. With it: `review/looks.jpg` has the three looks, whole and close, and grey at phone size; `review/form.jpg` has front, side, back, scale, motion and outline; `review/motion.mp4` plays the model's own motion, whole and close. An empty called `Closeup` sets the close shot, with an optional `hh` property for half the height shown in metres.
 
+`hero.py` takes the standard picture, 2048 x 2048, in a studio that is the same for every model. It needs only Blender and ffmpeg, and a model without motion also gets a turntable video:
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P hero.py -- model.glb folder
+```
+
+Finished models, ready to download, are in [shab-models](https://github.com/LordVersA/shab-models).
+
 ## Create a model
 
 Create a recipe with a build(directory) function. Define one named root at the ground contact. Z is up and the examples face negative Y. GLB export converts to Y up. Use local coordinates and real dimensions. This example makes a swing door with its origin on the hinge line.
@@ -74,7 +82,7 @@ See examples/block.py. Create one paint function per look with `finishes("street
 | cabinet | Width, height, depth, drawer count | Slide objects with travel in metres along negative Y |
 | chassis | Wheelbase, track, radius and steer, the largest steering angle the deck clears (.3 rad by default) | Front then rear pairs of steering and roll nodes. Steer around Z and roll around X |
 
-The cart demo exercises joints in place. For travel, key the chassis parent and derive wheel rotation from signed distance divided by radius. Use intermediate keys for full turns. verify.py looks at every frame, skins included, and fails if parts start to cross or parts that touch at rest press more than 3 mm deeper. Recipes add their own with `export(checks=[...])`: see `shab_modeling/checks.py`. `shab_modeling/motion.py` bakes follow-through, `shab_modeling/cloth.py` hanging cloth. `shab_modeling/parts.py` holds finished pieces: plank leaves, knockers, pulls, strap hinges, studs. Test clearances when changing dimensions. These are building blocks, not a collision solver.
+The cart demo exercises joints in place. For travel, key the chassis parent and derive wheel rotation from signed distance divided by radius. Use intermediate keys for full turns. verify.py looks at every frame, skins included, and fails if parts start to cross or parts that touch at rest press more than 3 mm deeper. It also checks the first pose: a piece of a part that touches nothing fails. With --model it lists whole parts that touch nothing (LOOSE), two materials in one plane (FLICKER), and what changed since the previous build of that recipe (CHANGED). Recipes add their own with `export(checks=[...])`: see `shab_modeling/checks.py`. `shab_modeling/motion.py` bakes follow-through, `shab_modeling/cloth.py` hanging cloth. `shab_modeling/parts.py` holds finished pieces: plank leaves, knockers, pulls, strap hinges, studs. Test clearances when changing dimensions. These are building blocks, not a collision solver.
 
 ## Deformation and facial controls
 

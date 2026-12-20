@@ -130,6 +130,7 @@ def export(root, directory, *, budget=50000, animated=False, checks=()):
         raise ValueError("Empty asset")
     tris = 0
     bounds = []
+    sizes = {}
     for o in meshes:
         if any(mod.type != 'ARMATURE' or mod.object not in nodes for mod in o.modifiers):
             raise ValueError(f"{o.name}: apply modifiers before checking triangle budget")
@@ -143,12 +144,14 @@ def export(root, directory, *, budget=50000, animated=False, checks=()):
             if t.area <= 1e-12 or abs((b-a).cross(c-a)) < 1e-12:
                 raise ValueError(f"{o.name}: degenerate triangle or UV")
         tris += len(m.loop_triangles)
-        bounds.extend(o.matrix_world @ Vector(v) for v in o.bound_box)
+        box = [o.matrix_world @ Vector(v) for v in o.bound_box]
+        bounds.extend(box)
+        sizes[o.name] = [len(m.loop_triangles), *(round(f(v), 4) for f in (min, max) for v in zip(*box))]
     if tris > budget:
         raise ValueError(f"{tris} triangles exceed budget {budget}")
     report = dict(triangles=tris, meshes=len(meshes), materials=len({m.name for o in meshes for m in o.data.materials}),
                   dimensions_m=[max(v)-min(v) for v in zip(*bounds)],
-                  parents={o.name: o.parent.name if o.parent else None for o in nodes}, checks=checks)
+                  parents={o.name: o.parent.name if o.parent else None for o in nodes}, checks=checks, parts=sizes)
     dest = Path(directory).resolve()
     dest.mkdir(parents=True, exist_ok=False)
     select(nodes)

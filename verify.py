@@ -5,7 +5,20 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shab_modeling.checks import motion_faults
+from shab_modeling.checks import motion_faults, rest_faults
+
+
+
+def changed(folder, parts):
+    """Against the build before this one: what is new, gone, or has another place, size or triangle count."""
+    shape = folder.name.split('-')[2:]
+    old = [f for f in sorted(folder.parent.glob('*/report.json')) if f.parent.name < folder.name and f.parent.name.split('-')[2:] == shape]
+    was = json.loads(old[-1].read_text()).get('parts') if old else None
+    if was is not None:
+        print(f"CHANGED since {old[-1].parent.name}:", "; ".join(
+            f"{n} new" if n not in was else f"{n} gone" if n not in parts else f"{n} {was[n]} -> {parts[n]}"
+            for n in sorted({*was, *parts}) if was.get(n) != parts.get(n)) or "nothing")
+
 
 base = Path(__file__).parent / "out"
 if "--root" in sys.argv:
@@ -25,6 +38,13 @@ for name in names:
     print(name, [(o.name,len(o.data.loop_triangles)) for o in meshes],report["triangles"])
     assert sum(len(o.data.loop_triangles) for o in meshes) == report["triangles"]
     assert len(meshes) == report["meshes"] and all(o.data.uv_layers.active for o in meshes)
+    scene.frame_set(0)
+    loose, flicker, faults = rest_faults(meshes)
+    if "--model" in sys.argv:
+        changed(folder, report.get("parts", {}))
+        print("LOOSE", loose)
+        print("FLICKER", flicker)
+    assert not faults, f"{name}: " + "; ".join(faults)
     if bpy.data.actions:
         last = max(a.frame_range[1] for a in bpy.data.actions)
         scene.frame_start, scene.frame_end = 0, round(last)

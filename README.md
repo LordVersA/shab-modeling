@@ -128,3 +128,7 @@ python unirig.py .deps/UniRig/examples/giraffe.glb out/predicted --seed 42
 ```
 
 Pass a self-contained unrigged GLB. Use --repo PATH for an existing upstream checkout. The activated environment must provide python and pip. Upstream extraction can install psutil and the model loader may download weights. The runner stages safe relative filenames, calls the original generate_skeleton.sh, generate_skin.sh and merge.sh, keeps both FBXs and checks for a weighted mesh in asset.glb. Inspect poses before production. Full neural inference has not been run on this Apple Silicon host.
+
+## License
+
+[MIT](LICENSE). Where the geometry builder came from, and the separate licenses of the optional tools: [PROVENANCE.md](PROVENANCE.md).

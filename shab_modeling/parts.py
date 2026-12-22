@@ -1,6 +1,7 @@
 """Finished pieces in the house shape, taken from approved models. `g` pieces go inside a part(); the others make their own nodes.
 Fronts face -Y: `y` is the surface a piece sits on, and it grows towards the viewer."""
 from math import cos, sin, tau
+from mathutils import Vector
 from . import joint, part
 from .shape import METAL, VARY, WOOD, uneven
 
@@ -81,3 +82,49 @@ def strap(g, side, length, y, z, mat, *, size=METAL):
     front = [(x, y-t, k) for x, k, d in ends]
     g.loft([back, front], mat)
     turned(g, side*length, y, z, ((.022, -.0015), (.022, .004), (.016, .009)), mat, 16, size)
+
+
+# For realistic models: real sizes, no METAL factor
+
+def rects(g, rings, mat, closed=False):
+    """Rectangles (x0, z0, x1, z1, y) joined up: a pressed panel, or with closed=True a frame with a hole."""
+    g.loft([[(a, y, b), (c, y, b), (c, y, d), (a, y, d)] for a, b, c, d, y in rings], mat, closed=closed)
+
+
+def grow(r, by, y):
+    return (r[0]-by, r[1]-by, r[2]+by, r[3]+by, y)
+
+
+def moulding(g, r, width, y, rise, mat):
+    """A raised pressed line around the rectangle r, on a face at y; rise < 0 is towards the street."""
+    sunk = y-rise*.4
+    rects(g, [grow(r, 0, sunk), grow(r, -.006, y+rise), grow(r, .006-width, y+rise), grow(r, -width, sunk)], mat, True)
+
+
+def disc(g, at, profile, mat, sides=20, way=-1):
+    """Rings (radius, height) around an axis along y. way -1 grows towards the street, 1 into the house."""
+    x, y, z = at
+    g.loft([[(x+r*cos(tau*i/sides), y+way*h, z+r*sin(tau*i/sides)) for i in range(sides)] for r, h in profile], mat)
+
+
+def screw(g, x, y, z, mat, way=-1, r=.0045):
+    disc(g, (x, y, z), ((r, -.001), (r, .001), (r*.6, .0022)), mat, 8, way)
+
+
+def tube(g, path, r, mat, sides=10, turn=.05):
+    """A bent pipe; corners are rounded with radius `turn`."""
+    path = [Vector(p) for p in path]
+    line = [path[0]]
+    for a, b, c in zip(path, path[1:], path[2:]):
+        p, q = b+(a-b).normalized()*turn, b+(c-b).normalized()*turn
+        line += [(1-t)**2*p+2*t*(1-t)*b+t*t*q for t in (0, .25, .5, .75, 1)]
+    line.append(path[-1])
+    ways = [(b-a).normalized() for a, b in zip(line, line[1:])]
+    u = ways[0].orthogonal().normalized()
+    rings = []
+    for i, p in enumerate(line):
+        w = (ways[max(i-1, 0)]+ways[min(i, len(ways)-1)]).normalized()
+        u = (u-w*u.dot(w)).normalized()
+        v = w.cross(u)
+        rings.append([p+r*(u*cos(tau*k/sides)+v*sin(tau*k/sides)) for k in range(sides)])
+    g.loft(rings, mat)

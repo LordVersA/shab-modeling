@@ -119,8 +119,8 @@ def animate(node, channel, keys):
         node.keyframe_insert(data_path=channel, frame=frame)
 
 
-def export(root, directory, *, budget=50000, animated=False, checks=()):
-    """Export a root subtree into a fresh output folder, leaving other objects out."""
+def export(root, directory, *, budget=50000, animated=False, checks=(), jpeg=False):
+    """Export a root subtree into a fresh output folder, leaving other objects out. jpeg: roughness pictures too, a quarter of the bytes."""
     nodes = [root, *root.children_recursive]
     check_list(checks, {o.name for o in nodes})
     scene = bpy.context.scene
@@ -157,7 +157,7 @@ def export(root, directory, *, budget=50000, animated=False, checks=()):
     select(nodes)
     path = dest/'asset.glb'
     result = bpy.ops.export_scene.gltf(filepath=str(path), use_selection=True,
-        export_format='GLB', export_extras=True, export_animations=animated,
+        export_format='GLB', export_image_format='JPEG' if jpeg else 'AUTO', export_extras=True, export_animations=animated,
         export_animation_mode='SCENE', export_anim_scene_split_object=False, export_frame_range=True)
     if 'FINISHED' not in result or not path.is_file():
         raise RuntimeError("GLB export failed")
